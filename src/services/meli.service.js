@@ -1,5 +1,6 @@
 // src/services/meli.service.js
 const settings = require('../config/settings');
+const productDao = require('../daos/product.dao');
 
 class MeliService {
     async searchProducts(query) {
@@ -21,6 +22,24 @@ class MeliService {
         // TODO: Lógica para obtener el listado de categorías
         
         return { message: "Servicio de categorías listo para implementar" };
+    }
+
+    async getProductDetails(id) {
+        // Ejemplo de uso: 
+        // 1. Primero podríamos buscar si ya tenemos el producto en nuestra DB
+        const existingProduct = await productDao.findById(id);
+        
+        if (existingProduct) {
+            return { source: 'database', data: existingProduct };
+        }
+
+        // 2. Si no está en la DB, lo vamos a buscar a la API de Meli (TODO)
+        const mockMeliData = { id, title: "Producto desde Meli", price: 1000 };
+        
+        // 3. Y lo guardamos en nuestra DB usando el DAO para la próxima vez
+        await productDao.save(mockMeliData);
+
+        return { source: 'api_meli', data: mockMeliData };
     }
 }
 
